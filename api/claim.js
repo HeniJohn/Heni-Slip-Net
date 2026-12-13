@@ -34,7 +34,15 @@ module.exports = async function handler(req, res) {
     const nonce = "n" + crypto.randomBytes(16).toString("hex");
     await redis.set(K.claim(id, deviceId), nonce, { ex: 600 });
 
-    return res.status(200).json({ link: cfg.link, nonce });
+    if ((cfg.type || "slipnet") === "linklayer") {
+      // Faayilli browser keessa hin kuufamu. App (LinkLayer) ofii URL kana fudhata.
+      // URL .link'n xumurama (app filter .link barbaachuu danda'a).
+      const safe = String(cfg.fileName || "config.link").replace(/[^A-Za-z0-9._-]/g, "_");
+      await redis.set(K.nonce(nonce), { id, deviceId }, { ex: 600 });
+      return res.status(200).json({ type: "linklayer", url: "/f/" + nonce + "/" + safe });
+    }
+
+    return res.status(200).json({ type: "slipnet", link: cfg.link, nonce });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: "server", message: String(e && e.message) });
