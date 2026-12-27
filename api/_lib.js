@@ -15,6 +15,7 @@ const K = {
   pw: "slipnet:admin:pw",               // admin password (hash)
   fail: ip => `slipnet:fail:${ip}`,     // yaalii password dogoggoraa
   claim: (id, dev) => `slipnet:claim:${id}:${dev}`, // nonce (link fudhate)
+  file: id => `slipnet:file:${id}`,                 // (moofaa) faayila LinkLayer duraan kuufame, haquuf qofa
   rate: (name, ip) => `slipnet:rate:${name}:${ip}`
 };
 

@@ -15,6 +15,7 @@ module.exports = async function handler(req, res) {
     const id = await resolveId(body.c);
     const cfg = await getCfg(id);
     if (!cfg) return res.status(404).json({ error: "nocfg" });
+    if (cfg.type && cfg.type !== "slipnet") return res.status(404).json({ error: "nocfg" });
     if (Date.now() > cfg.expiresAt) return res.status(410).json({ error: "expired" });
 
     // Device kun duraan import godheera? Yoo eeyyee slot hin xiqqaatu.

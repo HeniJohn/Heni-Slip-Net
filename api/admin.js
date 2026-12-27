@@ -56,7 +56,8 @@ module.exports = async function handler(req, res) {
         if (!cfg) return null;
         const used = Number((await redis.get(K.used(id))) || 0);
         return {
-          id, name: cfg.name, total: cfg.total, used,
+          id, name: cfg.name, type: cfg.type || "slipnet",
+          total: cfg.total, used,
           expiresAt: cfg.expiresAt, createdAt: cfg.createdAt,
           url: origin + "/?c=" + id
         };
@@ -79,7 +80,7 @@ module.exports = async function handler(req, res) {
 
       const id = crypto.randomBytes(4).toString("hex");
       const now = Date.now();
-      const cfg = { id, name, link, total, expiresAt: now + Math.round(hours * 3600 * 1000), createdAt: now };
+      const cfg = { id, name, type: "slipnet", link, total, expiresAt: now + Math.round(hours * 3600 * 1000), createdAt: now };
 
       await redis.set(K.cfg(id), cfg);
       await redis.zadd(K.ids, { score: now, member: id });
@@ -91,7 +92,7 @@ module.exports = async function handler(req, res) {
     if (action === "delete") {
       const id = String(b.id || "").replace(/[^a-zA-Z0-9]/g, "");
       if (!id) return res.status(400).json({ error: "id" });
-      await redis.del(K.cfg(id), K.used(id), K.dev(id));
+      await redis.del(K.cfg(id), K.used(id), K.dev(id), K.file(id));
       await redis.zrem(K.ids, id);
       const latest = await redis.get(K.latest);
       if (latest && String(latest) === id) {
