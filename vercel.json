@@ -1,15 +1,8 @@
 {
   "cleanUrls": true,
-  "rewrites": [
-    { "source": "/f/:t/:file", "destination": "/api/download?t=:t" }
-  ],
   "headers": [
     {
       "source": "/api/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
-    },
-    {
-      "source": "/f/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "no-store" }]
     }
   ]
